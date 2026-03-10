@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>스파크플러스 앱으로 이동 중...</title>
+</head>
+<body>
+    <script>
+        const deepLink = "sparkplusapp://membershipmall/deals";
+        const iosStore = "https://apps.apple.com/app/id여기에앱ID";
+        const aosStore = "https://play.google.com/store/apps/details?id=여기에패키지명";
+
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const storeURL = isIOS ? iosStore : aosStore;
+
+        // 카카오톡 인앱브라우저 감지
+        const isKakao = /KAKAO/i.test(navigator.userAgent);
+
+        function openDeepLink() {
+            // iframe 방식 병행 (카카오 인앱브라우저 대응)
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = deepLink;
+            document.body.appendChild(iframe);
+
+            window.location.href = deepLink;
+
+            // 앱 전환 감지 → 타이머 취소
+            const timer = setTimeout(() => {
+                window.location.href = storeURL;
+            }, 2000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) clearTimeout(timer);
+            }, { once: true });
+        }
+
+        // 카카오톡이면 외부브라우저로 유도
+        if (isKakao) {
+            // 카카오 인앱브라우저 → 외부 브라우저로 열기 유도
+            document.write(`
+                <div style="padding:40px;text-align:center;font-family:sans-serif">
+                    <p style="font-size:16px;margin-bottom:20px">
+                        카카오톡에서는 앱 전환이 제한됩니다.<br>
+                        아래 버튼을 눌러 외부 브라우저에서 열어주세요.
+                    </p>
+                    <a href="${deepLink}"
+                       style="display:inline-block;padding:14px 28px;background:#FFB400;
+                              color:#000;font-weight:700;border-radius:12px;
+                              text-decoration:none;font-size:15px">
+                        앱에서 열기
+                    </a>
+                </div>
+            `);
+        } else {
+            openDeepLink();
+        }
+    </script>
+</body>
+</html>
